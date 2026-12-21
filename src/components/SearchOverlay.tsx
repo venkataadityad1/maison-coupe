@@ -4,10 +4,10 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { useMaison } from "@/context/MaisonContext";
-import { GARMENT_PIECES, formatEur } from "@/data/catalog";
+import { GARMENT_PIECES } from "@/data/catalog";
 
 export function SearchOverlay() {
-  const { isSearchOpen, setIsSearchOpen } = useMaison();
+  const { isSearchOpen, setIsSearchOpen, formatPrice } = useMaison();
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -88,7 +88,7 @@ export function SearchOverlay() {
                     {piece.name}
                   </h3>
                   <p className="text-xs text-ink-secondary mt-1">
-                    {formatEur(piece.priceEur)}
+                    {formatPrice(piece.priceEur)}
                   </p>
                 </Link>
               ))}

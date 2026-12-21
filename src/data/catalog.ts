@@ -1,4 +1,23 @@
-import { AudienceSlug, CategorySlug, GarmentPiece, SalonLocation } from "@/types/maison";
+import {
+  AudienceSlug,
+  CategorySlug,
+  CurrencyCode,
+  GarmentPiece,
+  SalonLocation,
+} from "@/types/maison";
+
+export const CURRENCIES: {
+  code: CurrencyCode;
+  label: string;
+  symbol: string;
+  rateFromEur: number;
+  locale: string;
+}[] = [
+  { code: "EUR", label: "EUR (€)", symbol: "€", rateFromEur: 1, locale: "en-IE" },
+  { code: "USD", label: "USD ($)", symbol: "$", rateFromEur: 1.09, locale: "en-US" },
+  { code: "GBP", label: "GBP (£)", symbol: "£", rateFromEur: 0.85, locale: "en-GB" },
+  { code: "CHF", label: "CHF (Fr.)", symbol: "CHF", rateFromEur: 0.96, locale: "de-CH" },
+];
 
 export const AUDIENCES: { slug: AudienceSlug; label: string }[] = [
   { slug: "all", label: "All Maison" },
@@ -407,10 +426,19 @@ export const SALONS: SalonLocation[] = [
   },
 ];
 
-export function formatEur(amount: number): string {
-  return new Intl.NumberFormat("en-IE", {
+export function formatPrice(
+  amountEur: number,
+  currency: CurrencyCode = "EUR"
+): string {
+  const cfg = CURRENCIES.find((c) => c.code === currency) ?? CURRENCIES[0];
+  const converted = Math.round(amountEur * cfg.rateFromEur);
+  return new Intl.NumberFormat(cfg.locale, {
     style: "currency",
-    currency: "EUR",
+    currency: cfg.code,
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(converted);
+}
+
+export function formatEur(amount: number): string {
+  return formatPrice(amount, "EUR");
 }

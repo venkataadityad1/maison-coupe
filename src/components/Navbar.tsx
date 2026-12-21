@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useMaison } from "@/context/MaisonContext";
+import { CURRENCIES } from "@/data/catalog";
+import { CurrencyCode } from "@/types/maison";
 
 const NAV_LINKS = [
   { href: "/collections", label: "Collections" },
@@ -16,7 +18,15 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
-  const { bagCount, wishlist, setIsBagOpen, setIsSearchOpen } = useMaison();
+  const {
+    bagCount,
+    wishlist,
+    currency,
+    setCurrency,
+    user,
+    setIsBagOpen,
+    setIsSearchOpen,
+  } = useMaison();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -75,6 +85,17 @@ export function Navbar() {
               Search
             </button>
 
+            <Link
+              href="/profile"
+              className={`text-[10.5px] uppercase tracking-[0.14em] transition-colors ${
+                pathname === "/profile"
+                  ? "text-amber"
+                  : "text-ink-secondary hover:text-amber"
+              }`}
+            >
+              {user ? user.fullName.split(" ")[0] : "Profile"}
+            </Link>
+
             <button
               type="button"
               onClick={() => setIsBagOpen(true)}
@@ -84,8 +105,25 @@ export function Navbar() {
             </button>
           </nav>
 
-          {/* Right: Mobile Bag + Single Pill Button */}
-          <div className="flex items-center gap-4">
+          {/* Right: Currency Selector + Mobile Bag + Single Pill Button */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <label htmlFor="nav-currency" className="sr-only">
+              Select Currency
+            </label>
+            <select
+              id="nav-currency"
+              aria-label="Currency"
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+              className="bg-transparent border border-hairline px-2 py-1 text-[10px] uppercase tracking-[0.14em] text-bone hover:border-amber focus:outline-none focus:border-amber cursor-pointer"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code} className="bg-ground text-bone">
+                  {c.code}
+                </option>
+              ))}
+            </select>
+
             <button
               type="button"
               onClick={() => setIsBagOpen(true)}
@@ -139,6 +177,7 @@ export function Navbar() {
                   { href: "/atelier", label: "Private Atelier" },
                   { href: "/maison", label: "La Maison" },
                   { href: "/wishlist", label: "Wishlist" },
+                  { href: "/profile", label: user ? `Profile (${user.fullName.split(" ")[0]})` : "Profile" },
                 ].map((link) => (
                   <Link
                     key={link.href}

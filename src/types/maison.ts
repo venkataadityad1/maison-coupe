@@ -49,6 +49,39 @@ export interface SalonLocation {
   specialty: string;
 }
 
+export type CurrencyCode = "EUR" | "USD" | "GBP" | "CHF";
+
+export type OrderStatus =
+  | "Commission Registered"
+  | "Atelier Cutting & Basting"
+  | "Final Fitting & Pressing"
+  | "Dispatched / Ready for Collection";
+
+export interface UserProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  preferredSalon: string;
+  preferredCurrency: CurrencyCode;
+  createdAt: string;
+}
+
+export interface OrderRecord {
+  orderRef: string;
+  createdAt: string;
+  status: OrderStatus;
+  deliveryMethod: "courier" | "salon";
+  fullName: string;
+  email: string;
+  address: string;
+  city: string;
+  country: string;
+  currency: CurrencyCode;
+  totalEur: number;
+  items: CartItem[];
+}
+
 export interface AtelierAppointmentRequest {
   salonId: string;
   service:

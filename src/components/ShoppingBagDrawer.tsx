@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { X, Minus, Plus, Trash2 } from "lucide-react";
 import { useMaison } from "@/context/MaisonContext";
-import { formatEur } from "@/data/catalog";
 
 export function ShoppingBagDrawer() {
   const {
@@ -14,6 +13,7 @@ export function ShoppingBagDrawer() {
     removeFromBag,
     updateQuantity,
     bagSubtotal,
+    formatPrice,
   } = useMaison();
 
   if (!isBagOpen) return null;
@@ -147,7 +147,7 @@ export function ShoppingBagDrawer() {
                     </div>
 
                     <span className="text-xs font-medium tracking-wide text-bone">
-                      {formatEur(item.piece.priceEur * item.quantity)}
+                      {formatPrice(item.piece.priceEur * item.quantity)}
                     </span>
                   </div>
                 </div>
@@ -163,7 +163,7 @@ export function ShoppingBagDrawer() {
                 Subtotal
               </span>
               <span className="font-display text-xl text-bone">
-                {formatEur(bagSubtotal)}
+                {formatPrice(bagSubtotal)}
               </span>
             </div>
             <p className="text-[11px] text-muted">

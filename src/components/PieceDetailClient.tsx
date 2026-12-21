@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Heart, Check, ShieldCheck, Clock } from "lucide-react";
 import { GarmentPiece } from "@/types/maison";
-import { formatEur } from "@/data/catalog";
 import { useMaison } from "@/context/MaisonContext";
 import { Footer } from "@/components/Footer";
 
@@ -14,7 +13,7 @@ interface PieceDetailClientProps {
 }
 
 export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientProps) {
-  const { addToBag, toggleWishlist, isWishlisted } = useMaison();
+  const { addToBag, toggleWishlist, isWishlisted, formatPrice } = useMaison();
   const [selectedSize, setSelectedSize] = useState<string>(piece.sizes[0]);
   const [monogram, setMonogram] = useState("");
   const [giftWrap, setGiftWrap] = useState(true);
@@ -76,7 +75,7 @@ export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientPro
                 </h1>
                 <p className="text-sm text-ink-secondary mt-1">{piece.subtitle}</p>
                 <p className="font-display text-2xl text-amber mt-4">
-                  {formatEur(piece.priceEur)}
+                  {formatPrice(piece.priceEur)}
                 </p>
               </div>
 
@@ -268,7 +267,7 @@ export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientPro
                     {rel.name}
                   </h3>
                   <p className="text-xs text-ink-secondary mt-0.5">
-                    {formatEur(rel.priceEur)}
+                    {formatPrice(rel.priceEur)}
                   </p>
                 </Link>
               ))}

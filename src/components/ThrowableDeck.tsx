@@ -3,7 +3,7 @@
 import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { GarmentPiece } from "@/types/maison";
-import { formatEur } from "@/data/catalog";
+import { useMaison } from "@/context/MaisonContext";
 
 interface ThrowableDeckProps {
   pieces: GarmentPiece[];
@@ -11,6 +11,7 @@ interface ThrowableDeckProps {
 }
 
 export function ThrowableDeck({ pieces, onActiveChange }: ThrowableDeckProps) {
+  const { formatPrice } = useMaison();
   const [order, setOrder] = useState<number[]>(() => pieces.map((_, i) => i));
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
   const [throwing, setThrowing] = useState<{ dir: 1 | -1; width: number } | null>(null);
@@ -149,7 +150,7 @@ export function ThrowableDeck({ pieces, onActiveChange }: ThrowableDeckProps) {
                 </div>
                 <div className="text-right shrink-0">
                   <p className="text-xs text-bone font-medium">
-                    {formatEur(piece.priceEur)}
+                    {formatPrice(piece.priceEur)}
                   </p>
                   {isTop && (
                     <Link

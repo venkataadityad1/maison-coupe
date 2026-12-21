@@ -4,16 +4,16 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Lock, ShieldCheck } from "lucide-react";
 import { useMaison } from "@/context/MaisonContext";
-import { formatEur } from "@/data/catalog";
 import { Footer } from "@/components/Footer";
 
 export default function CheckoutPage() {
-  const { cart, bagSubtotal, clearBag } = useMaison();
+  const { cart, bagSubtotal, clearBag, currency, formatPrice, recordOrder, user } =
+    useMaison();
   const [deliveryMethod, setDeliveryMethod] = useState<"courier" | "salon">(
     "courier"
   );
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState(user?.fullName ?? "");
+  const [email, setEmail] = useState(user?.email ?? "");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("");
   const [country, setCountry] = useState("France");
@@ -22,6 +22,18 @@ export default function CheckoutPage() {
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
     const ref = `MD-2026-${Math.floor(100000 + Math.random() * 900000)}`;
+    recordOrder({
+      orderRef: ref,
+      deliveryMethod,
+      fullName: fullName.trim() || user?.fullName || "Valued Client",
+      email: email.trim() || user?.email || "",
+      address: deliveryMethod === "courier" ? address.trim() : "Private Salon Collection",
+      city: deliveryMethod === "courier" ? city.trim() : "",
+      country: deliveryMethod === "courier" ? country.trim() : "",
+      currency,
+      totalEur: bagSubtotal,
+      items: cart,
+    });
     setOrderRef(ref);
     clearBag();
   };
@@ -45,12 +57,20 @@ export default function CheckoutPage() {
           <div className="bg-ground-secondary p-6 border border-hairline text-xs uppercase tracking-[0.14em] text-amber">
             Order Reference: {orderRef}
           </div>
-          <Link
-            href="/collections"
-            className="inline-block border border-bone text-bone text-[10.5px] uppercase tracking-[0.14em] px-8 py-4 hover:border-amber hover:text-amber transition-colors"
-          >
-            Return to Collections
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/profile"
+              className="inline-block border border-amber bg-amber/10 text-amber text-[10.5px] uppercase tracking-[0.14em] px-8 py-4 hover:bg-amber hover:text-ground transition-colors"
+            >
+              Track Order in Profile
+            </Link>
+            <Link
+              href="/collections"
+              className="inline-block border border-bone text-bone text-[10.5px] uppercase tracking-[0.14em] px-8 py-4 hover:border-amber hover:text-amber transition-colors"
+            >
+              Return to Collections
+            </Link>
+          </div>
         </div>
         <Footer />
       </div>
@@ -205,7 +225,7 @@ export default function CheckoutPage() {
               type="submit"
               className="w-full border border-bone text-bone text-[10.5px] uppercase tracking-[0.15em] py-4 hover:border-amber hover:text-amber transition-colors cursor-pointer"
             >
-              Confirm Commission — {formatEur(bagSubtotal)}
+              Confirm Commission — {formatPrice(bagSubtotal)}
             </button>
           </form>
 
@@ -239,7 +259,7 @@ export default function CheckoutPage() {
                     )}
                   </div>
                   <p className="text-xs font-medium text-bone">
-                    {formatEur(item.piece.priceEur * item.quantity)}
+                    {formatPrice(item.piece.priceEur * item.quantity)}
                   </p>
                 </div>
               ))}
@@ -256,7 +276,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between pt-3 hairline-t font-display text-xl text-bone">
                 <span>Total</span>
-                <span className="text-amber">{formatEur(bagSubtotal)}</span>
+                <span className="text-amber">{formatPrice(bagSubtotal)}</span>
               </div>
             </div>
           </aside>

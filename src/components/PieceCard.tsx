@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { GarmentPiece } from "@/types/maison";
-import { formatEur } from "@/data/catalog";
 import { useMaison } from "@/context/MaisonContext";
 
 interface PieceCardProps {
@@ -12,7 +11,7 @@ interface PieceCardProps {
 }
 
 export function PieceCard({ piece }: PieceCardProps) {
-  const { isWishlisted, toggleWishlist } = useMaison();
+  const { isWishlisted, toggleWishlist, formatPrice } = useMaison();
   const saved = isWishlisted(piece.id);
 
   return (
@@ -62,7 +61,7 @@ export function PieceCard({ piece }: PieceCardProps) {
         <p className="text-xs text-muted line-clamp-1">{piece.subtitle}</p>
 
         <p className="text-xs tracking-[0.08em] text-bone mt-1 font-medium">
-          {formatEur(piece.priceEur)}
+          {formatPrice(piece.priceEur)}
         </p>
       </div>
     </article>
