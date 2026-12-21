@@ -1,357 +1,438 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { PortalHero } from "@/components/PortalHero";
-import { ThrowableDeck } from "@/components/ThrowableDeck";
-import { CATEGORIES, GARMENT_PIECES } from "@/data/catalog";
-import { GarmentPiece } from "@/types/maison";
+import { ArrowRight, Heart, MapPin, Phone, Sparkles } from "lucide-react";
+import { CATEGORIES, GARMENT_PIECES, SALONS } from "@/data/catalog";
+import { useMaison } from "@/context/MaisonContext";
+import { PieceCard } from "@/components/PieceCard";
+import { Footer } from "@/components/Footer";
 
-const TRUNK_SHOW_DATES = [
+const FEATURED_LOOKS = GARMENT_PIECES.filter((p) => p.featured);
+
+const CRAFT_TILES = [
   {
-    salon: "Paris — Place Vendôme",
-    dates: "14 – 24 Jan 2027",
-    discipline: "Haute Couture Spring Fittings",
-    status: "Open for Booking",
+    slug: "haute-couture",
+    subtitle: "Architectural Drape",
+    title: "LYON SILK TAFFETA",
+    gradient: "from-[#f8f4ee] via-[#e8ddd0] to-[#c8b89a]",
   },
   {
-    salon: "Milan — Via Montenapoleone",
-    dates: "02 – 12 Feb 2027",
-    discipline: "Full-Canvas Bespoke Tailoring",
-    status: "Open for Booking",
+    slug: "tailoring",
+    subtitle: "Full-Canvas Structure",
+    title: "SUPER 180S WOOL",
+    gradient: "from-[#f2ebe1] via-[#d9cab4] to-[#b09878]",
   },
   {
-    salon: "London — Mayfair Salon",
-    dates: "19 – 27 Feb 2027",
-    discipline: "Eveningwear & Tuxedos",
-    status: "By Invitation",
+    slug: "knitwear",
+    subtitle: "4-Ply Scottish Spin",
+    title: "PURE CASHMERE",
+    gradient: "from-[#e8ddd0] via-[#c8b89a] to-[#9e8060]",
   },
   {
-    salon: "Geneva — Rue du Rhône",
-    dates: "08 – 14 Mar 2027",
-    discipline: "Private Archive & Cashmere",
-    status: "Waitlist",
+    slug: "eveningwear",
+    subtitle: "Hand-Finished Lapels",
+    title: "DUCHESSE SATIN",
+    gradient: "from-[#d9cab4] via-[#b09878] to-[#8b6a42]",
   },
 ];
 
-const FEATURED_DECK_PIECES = GARMENT_PIECES.filter((p) => p.featured);
-
 export default function HomePage() {
-  const [activePiece, setActivePiece] = useState<GarmentPiece>(FEATURED_DECK_PIECES[0]);
-  const statementRef = useRef<HTMLElement>(null);
-  const [orbMotion, setOrbMotion] = useState({ y: 0, rot: 0 });
+  const { formatPrice, toggleWishlist, isWishlisted, addToBag } = useMaison();
+  const [activeLookIdx, setActiveLookIdx] = useState(0);
 
-  // One-shot IntersectionObserver reveals (scoped to .js-reveal-ready when reduced-motion is off)
-  useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    document.documentElement.classList.add("js-reveal-ready");
-
-    const targets = document.querySelectorAll<HTMLElement>("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.setAttribute("data-reveal", "visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.14 }
-    );
-
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  // Gentle scroll-bound drift & rotation for Statement Fold circular image
-  useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return;
-
-    let rafId = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        const el = statementRef.current;
-        if (!el) return;
-        const rect = el.getBoundingClientRect();
-        const progress = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
-        const clamped = Math.max(0, Math.min(1, progress));
-        setOrbMotion({
-          y: (clamped - 0.5) * 90,
-          rot: clamped * 28,
-        });
-      });
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
-  const rosterCategories = CATEGORIES.filter((c) => c.slug !== "all").map((cat) => {
-    const count = GARMENT_PIECES.filter((p) => p.category === cat.slug).length;
-    return {
-      ...cat,
-      count: String(count).padStart(2, "0"),
-      origin:
-        cat.slug === "haute-couture" || cat.slug === "accessories"
-          ? "Paris · Place Vendôme"
-          : "Milano · Sartoria",
-    };
-  });
+  const activeLook = FEATURED_LOOKS[activeLookIdx] ?? GARMENT_PIECES[0];
+  const saved = isWishlisted(activeLook.id);
+  const galleryPieces = GARMENT_PIECES.slice(0, 8);
 
   return (
-    <div className="bg-ground text-bone">
-      {/* SECTION 1: Portal Hero */}
-      <PortalHero />
-
-      {/* SECTION 2: Statement Fold */}
+    <div className="text-cocoon">
+      {/* 1. HERO SECTION */}
       <section
-        ref={statementRef}
-        className="relative min-h-screen flex items-center overflow-hidden hairline-t hairline-b bg-ground"
+        id="hero"
+        className="relative min-h-screen flex flex-col items-center justify-center px-6 sm:px-10 pt-28 pb-20 text-center"
       >
-        {/* Floating circular image off right edge */}
-        <div
-          aria-hidden="true"
-          style={{
-            transform: `translate3d(24%, ${orbMotion.y.toFixed(1)}px, 0) rotate(${orbMotion.rot.toFixed(1)}deg)`,
-          }}
-          className="absolute right-0 top-1/2 -translate-y-1/2 w-[52vw] max-w-[540px] aspect-square rounded-full overflow-hidden opacity-35 pointer-events-none will-change-transform border border-hairline"
-        >
-          <img
-            src="/images/couture-gown.jpg"
-            alt=""
-            className="w-full h-full object-cover"
-          />
-        </div>
-
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-24 flex flex-col justify-between gap-12">
-          <div className="flex items-start justify-between gap-8">
-            <div data-reveal="" className="space-y-8">
-              <p className="text-[10.5px] uppercase tracking-[0.14em] text-teal">
-                01 · The House Discipline
-              </p>
-
-              <h2 className="font-display font-bold tracking-[-0.03em] leading-[1.06] text-[clamp(24px,3.6vw,52px)] max-w-[22ch] text-bone">
-                We drape for permanence, never for{" "}
-                <span className="text-amber">passing spectacle</span> — sculpted
-                by hand in Paris &amp; Milan.
-              </h2>
-            </div>
-
-            {/* Outlined Index Numeral */}
-            <span
-              aria-hidden="true"
-              style={{
-                WebkitTextStroke: "1px rgba(17, 18, 20, 0.22)",
-                color: "transparent",
-              }}
-              className="hidden md:block font-display font-extrabold text-[110px] lg:text-[150px] leading-none select-none"
-            >
-              01
-            </span>
-          </div>
-
-          <div
-            data-reveal=""
-            className="flex flex-wrap items-center gap-8 text-[11px] uppercase tracking-[0.14em] text-ink-secondary pt-6 hairline-t max-w-2xl"
-          >
-            <span>165 Hours per Gown</span>
-            <span className="text-amber">·</span>
-            <span>Full Horsehair Canvas</span>
-            <span className="text-teal">·</span>
-            <span>Zero Streetwear · Zero Synthetics</span>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: Releases / Wardrobe + Throwable Card Deck */}
-      <section className="bg-ground-secondary hairline-b py-24 lg:py-32">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-12 items-center">
-          <div data-reveal="" className="lg:col-span-5 space-y-6">
-            <p className="text-[10.5px] uppercase tracking-[0.14em] text-amber">
-              02 · Automne–Hiver 2026
+        <div className="max-w-5xl mx-auto space-y-7">
+          {/* Flanked Eyebrow */}
+          <div className="flex items-center justify-center gap-4">
+            <span className="w-10 h-px bg-latte" />
+            <p className="editorial-label text-fawn">
+              Maison Coupe — Automne / Hiver 2026
             </p>
-            <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-5xl text-bone leading-[1.06]">
-              L&apos;Ombre et la Soie
-            </h2>
-            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed max-w-md">
-              Homme &amp; Femme silhouettes in Super 180s Biella wool, double-faced
-              Mongolian cashmere, and Lyon silk taffeta. Leaf through the
-              physical sleeves to inspect each creation.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-4">
-              <Link
-                href="/collections"
-                className="border border-bone text-bone text-[10.5px] uppercase tracking-[0.14em] px-6 py-3.5 hover:border-amber hover:text-amber transition-colors"
-              >
-                Explore Catalogue
-              </Link>
-              <Link
-                href={`/pieces/${activePiece.slug}`}
-                className="border border-hairline text-ink-secondary text-[10.5px] uppercase tracking-[0.14em] px-6 py-3.5 hover:border-teal hover:text-bone transition-colors"
-              >
-                Inspect {activePiece.id.toUpperCase()} &rarr;
-              </Link>
-            </div>
+            <span className="w-10 h-px bg-latte" />
           </div>
 
-          <div className="lg:col-span-7">
-            <ThrowableDeck
-              pieces={FEATURED_DECK_PIECES}
-              onActiveChange={(piece) => setActivePiece(piece)}
-            />
-          </div>
-        </div>
-      </section>
+          {/* Monumental Display Wordmark */}
+          <h1 className="display-headline text-[clamp(3.2rem,8.5vw,7.5rem)] text-cocoon">
+            Maison <span className="italic font-normal text-camel">Coupe</span>
+          </h1>
 
-      {/* SECTION 4: Hairline Roster (Atelier Disciplines) */}
-      <section className="bg-ground py-24 lg:py-28 hairline-b">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div data-reveal="" className="flex items-end justify-between pb-8 hairline-b">
-            <div>
-              <p className="text-[10.5px] uppercase tracking-[0.14em] text-teal">
-                03 · Atelier Disciplines
-              </p>
-              <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-4xl text-bone mt-2">
-                The Wardrobe Roster
-              </h2>
-            </div>
+          <p className="font-label text-sm sm:text-xl uppercase tracking-[0.26em] text-dune font-normal">
+            Timeless Silhouettes · Paris &amp; Milano
+          </p>
+
+          <p className="pull-quote text-base sm:text-xl text-fawn max-w-xl mx-auto">
+            &ldquo;We drape for permanence, never for passing spectacle — sculpted by
+            hand in Place Vendôme and Via Montenapoleone.&rdquo;
+          </p>
+
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
               href="/collections"
-              className="text-[10.5px] uppercase tracking-[0.14em] text-ink-secondary hover:text-amber transition-colors"
+              className="glass-capsule px-10 py-4 font-label text-[11px] font-semibold uppercase tracking-[0.28em] text-cocoon hover:text-camel inline-flex items-center gap-3"
             >
-              View All ({GARMENT_PIECES.length}) &rarr;
+              Explore Collection
+              <ArrowRight className="w-3.5 h-3.5 stroke-[1.5]" />
+            </Link>
+            <Link
+              href="/atelier"
+              className="rounded-full border border-camel/35 px-8 py-4 font-label text-[11px] font-semibold uppercase tracking-[0.28em] text-dune hover:border-camel hover:text-cocoon transition-colors"
+            >
+              Book Private Salon
             </Link>
           </div>
+        </div>
 
-          <div className="divide-y divide-[rgba(17,18,20,0.13)]">
-            {rosterCategories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/collections?category=${cat.slug}`}
-                data-reveal=""
-                className="group py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:pl-2 transition-all"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                  <span className="text-[10.5px] uppercase tracking-[0.14em] text-amber w-48 shrink-0">
-                    {cat.origin}
-                  </span>
-                  <span className="font-display font-semibold tracking-[-0.02em] text-2xl sm:text-3xl text-bone group-hover:text-amber transition-colors">
-                    {cat.label}
-                  </span>
-                </div>
-                <span className="font-display text-xl text-ink-secondary group-hover:text-bone transition-colors self-end sm:self-auto">
-                  {cat.count}
-                </span>
-              </Link>
-            ))}
-          </div>
+        {/* Bottom Scroll Cue */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
+          <span className="micro-label text-fawn">Scroll</span>
+          <span className="w-px h-8 bg-latte/70" />
         </div>
       </section>
 
-      {/* SECTION 5: Salon & Trunk Show Dates Table */}
-      <section className="bg-ground-secondary py-24 lg:py-28 hairline-b">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div data-reveal="" className="pb-10">
-            <p className="text-[10.5px] uppercase tracking-[0.14em] text-amber">
-              04 · Private Calendar
-            </p>
-            <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-4xl text-bone mt-2">
-              Salon &amp; Trunk Show Dates
-            </h2>
-          </div>
+      {/* 2. INTERACTIVE LOOK INSPECTOR */}
+      <section
+        id="looks"
+        className="py-24 sm:py-32 px-6 sm:px-10 lg:px-16 max-w-[1440px] mx-auto"
+      >
+        <div className="text-center space-y-4 mb-12">
+          <p className="editorial-label text-fawn">Look Detail</p>
+          <h2 className="display-headline text-[clamp(2.2rem,5vw,4.75rem)] text-cocoon">
+            Inspect the <span className="italic text-camel">Form</span>
+          </h2>
+        </div>
 
-          {/* Table Header (desktop) */}
-          <div className="hidden md:grid grid-cols-12 pb-4 hairline-b text-[10.5px] uppercase tracking-[0.14em] text-muted">
-            <div className="col-span-4">Salon</div>
-            <div className="col-span-3">Dates</div>
-            <div className="col-span-3">Discipline</div>
-            <div className="col-span-2 text-right">Access</div>
-          </div>
-
-          <div className="divide-y divide-[rgba(17,18,20,0.13)]">
-            {TRUNK_SHOW_DATES.map((row) => (
-              <div
-                key={row.salon}
-                data-reveal=""
-                className="py-6 grid grid-cols-2 md:grid-cols-12 gap-y-2 gap-x-4 items-center"
+        {/* Look Selector Pill Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12">
+          {FEATURED_LOOKS.map((piece, idx) => {
+            const active = idx === activeLookIdx;
+            return (
+              <button
+                key={piece.id}
+                type="button"
+                onClick={() => setActiveLookIdx(idx)}
+                className={`glass-capsule px-4 py-2 font-label text-[10px] font-semibold uppercase tracking-[0.24em] cursor-pointer ${
+                  active
+                    ? "border-sand bg-ivory/80 text-camel scale-105"
+                    : "text-fawn opacity-75 hover:opacity-100 hover:text-cocoon"
+                }`}
               >
-                <div className="col-span-2 md:col-span-4 font-display font-semibold tracking-[-0.02em] text-lg sm:text-xl text-bone">
-                  {row.salon}
+                {String(idx + 1).padStart(2, "0")} · {piece.audience}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 2-Column Spotlight + Glass Spec Sheet */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          {/* Left: Spotlight Stage */}
+          <div className="lg:col-span-6">
+            <div className="relative rounded-3xl overflow-hidden bg-cream/90 border border-white/80 shadow-[0_32px_80px_rgba(61,36,16,0.12)] aspect-[4/5] max-h-[640px] w-full mx-auto">
+              <img
+                src={activeLook.image}
+                alt={activeLook.name}
+                className="w-full h-full object-cover object-top transition-all duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-cocoon/40 via-transparent to-transparent" />
+
+              <div className="absolute top-5 left-5 glass-capsule px-4 py-1.5 font-label text-[10px] font-semibold uppercase tracking-[0.24em] text-cocoon">
+                Look {String(activeLookIdx + 1).padStart(2, "0")} /{" "}
+                {String(FEATURED_LOOKS.length).padStart(2, "0")}
+              </div>
+
+              <Link
+                href={`/pieces/${activeLook.slug}`}
+                className="absolute bottom-5 right-5 glass-capsule px-5 py-2.5 font-label text-[10px] font-semibold uppercase tracking-[0.24em] text-cocoon hover:text-camel"
+              >
+                Inspect Creation &rarr;
+              </Link>
+            </div>
+          </div>
+
+          {/* Right: Glass Panel Spec Sheet */}
+          <div className="lg:col-span-6">
+            <div className="glass-panel p-7 sm:p-10 space-y-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="micro-label text-mocha">
+                    {activeLook.id.toUpperCase()} · {activeLook.categoryLabel}
+                  </p>
+                  <h3 className="font-display text-3xl sm:text-4xl font-light text-cocoon mt-2 leading-tight">
+                    {activeLook.name}
+                  </h3>
+                  <p className="pull-quote text-base text-fawn mt-1">
+                    {activeLook.subtitle}
+                  </p>
                 </div>
-                <div className="col-span-1 md:col-span-3 text-xs text-ink-secondary">
-                  {row.dates}
+
+                <button
+                  type="button"
+                  aria-label={
+                    saved
+                      ? `Remove ${activeLook.name} from wishlist`
+                      : `Save ${activeLook.name} to wishlist`
+                  }
+                  onClick={() => toggleWishlist(activeLook.id)}
+                  className="glass-capsule p-3 text-cocoon hover:text-camel shrink-0 cursor-pointer"
+                >
+                  <Heart
+                    className={`w-4 h-4 stroke-[1.5] ${
+                      saved ? "fill-camel text-camel" : ""
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <p className="text-sm text-dune leading-relaxed">
+                {activeLook.description}
+              </p>
+
+              {/* Spec Rows */}
+              <div className="space-y-3 pt-4 border-t border-sand/50 text-xs">
+                <div className="flex justify-between gap-4 pb-2.5 border-b border-sand/35">
+                  <span className="editorial-label text-mocha">Atelier</span>
+                  <span className="text-cocoon text-right">
+                    {activeLook.atelierOrigin}
+                  </span>
                 </div>
-                <div className="col-span-1 md:col-span-3 text-xs text-ink-secondary">
-                  {row.discipline}
+                <div className="flex justify-between gap-4 pb-2.5 border-b border-sand/35">
+                  <span className="editorial-label text-mocha">Fabric</span>
+                  <span className="text-cocoon text-right max-w-[62%]">
+                    {activeLook.fabric}
+                  </span>
                 </div>
-                <div className="col-span-2 md:col-span-2 md:text-right">
-                  <Link
-                    href="/atelier"
-                    className="text-[10.5px] uppercase tracking-[0.14em] text-teal hover:text-amber transition-colors"
-                  >
-                    {row.status} &rarr;
-                  </Link>
+                <div className="flex justify-between gap-4 pb-2.5 border-b border-sand/35">
+                  <span className="editorial-label text-mocha">
+                    Craftsmanship
+                  </span>
+                  <span className="text-cocoon text-right">
+                    {activeLook.craftHours} Hours Hand-Finished
+                  </span>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <span className="editorial-label text-mocha">Commission</span>
+                  <span className="font-display text-2xl text-camel">
+                    {formatPrice(activeLook.priceEur)}
+                  </span>
                 </div>
               </div>
-            ))}
+
+              <div className="pt-2 flex flex-col sm:flex-row gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    addToBag(activeLook, activeLook.sizes[0], { giftWrap: true })
+                  }
+                  className="flex-1 rounded-full bg-cocoon text-ivory font-label text-[11px] font-semibold uppercase tracking-[0.26em] py-4 hover:bg-camel transition-colors cursor-pointer"
+                >
+                  Add to Bag — {formatPrice(activeLook.priceEur)}
+                </button>
+                <Link
+                  href={`/pieces/${activeLook.slug}`}
+                  className="glass-capsule px-7 py-4 text-center font-label text-[11px] font-semibold uppercase tracking-[0.26em] text-cocoon hover:text-camel"
+                >
+                  Full Dossier
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 6: Close with Page-Edge Cropped Wordmark */}
-      <footer className="bg-ground pt-24 overflow-hidden">
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 pb-16">
-            <div className="space-y-3">
-              <h2 className="font-display font-bold tracking-[-0.03em] text-3xl sm:text-4xl text-bone">
-                Private Commissions
-              </h2>
-              <p className="text-xs text-ink-secondary">
-                18 Place Vendôme · Via Montenapoleone 14 · 24 Mount Street
+      {/* 3. CRAFTSMANSHIP & MATERIALS */}
+      <section
+        id="craft"
+        className="py-24 sm:py-32 px-6 sm:px-10 lg:px-16 max-w-[1440px] mx-auto"
+      >
+        <div className="text-center space-y-4 mb-16">
+          <p className="editorial-label text-fawn">Artisanal Heritage</p>
+          <h2 className="display-headline text-[clamp(2.5rem,7vw,6.5rem)] text-cocoon">
+            Crafted in <span className="italic text-camel">Detail</span>
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {CRAFT_TILES.map((tile) => {
+            const cat = CATEGORIES.find((c) => c.slug === tile.slug);
+            return (
+              <Link
+                key={tile.slug}
+                href={`/collections?category=${tile.slug}`}
+                className={`group relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br ${tile.gradient} border border-white/75 shadow-[0_20px_50px_rgba(61,36,16,0.08)] p-4 flex flex-col justify-end transition-transform duration-500 hover:scale-[1.02]`}
+              >
+                <div className="glass-panel p-5 space-y-1.5 rounded-2xl">
+                  <p className="micro-label text-mocha">{tile.subtitle}</p>
+                  <h3 className="font-display text-xl font-medium text-cocoon group-hover:text-camel transition-colors">
+                    {tile.title}
+                  </h3>
+                  <p className="text-xs text-dune/85 line-clamp-2">
+                    {cat?.description}
+                  </p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4. EDITORIAL GALLERY */}
+      <section
+        aria-label="Collection Gallery"
+        className="py-20 px-6 sm:px-10 lg:px-16 max-w-[1440px] mx-auto"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <p className="editorial-label text-fawn">Automne–Hiver 2026</p>
+            <h2 className="display-headline text-[clamp(2rem,4.5vw,4rem)] text-cocoon mt-2">
+              The House <span className="italic text-camel">Wardrobe</span>
+            </h2>
+          </div>
+          <Link
+            href="/collections"
+            className="glass-capsule px-7 py-3 font-label text-[10.5px] font-semibold uppercase tracking-[0.26em] text-cocoon hover:text-camel self-start sm:self-auto"
+          >
+            View All 12 Creations &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {galleryPieces.map((piece) => (
+            <PieceCard key={piece.id} piece={piece} />
+          ))}
+        </div>
+      </section>
+
+      {/* 5. BRAND STORY */}
+      <section
+        id="about"
+        className="py-28 px-6 sm:px-10 lg:px-16 max-w-[1440px] mx-auto"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-10">
+            <div className="flex items-center gap-4">
+              <span className="w-8 h-px bg-latte" />
+              <p className="editorial-label text-fawn">
+                Maison Coupe — Est. 1924
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
-              <Link
-                href="/atelier"
-                className="border border-bone text-bone text-[10.5px] uppercase tracking-[0.14em] px-6 py-3.5 hover:border-amber hover:text-amber transition-colors"
-              >
-                Book Private Salon
-              </Link>
-              <Link
-                href="/collections"
-                className="border border-hairline text-ink-secondary text-[10.5px] uppercase tracking-[0.14em] px-6 py-3.5 hover:border-teal hover:text-bone transition-colors"
-              >
-                Full Catalogue
-              </Link>
+            <h2 className="display-headline text-[clamp(2.8rem,7vw,6.2rem)] text-cocoon">
+              Crafted
+              <br />
+              for Those{" "}
+              <span className="italic font-normal text-fawn">Who</span>{" "}
+              <span className="text-camel">Lead.</span>
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-sm text-dune leading-relaxed">
+              <p>
+                Between 18 Place Vendôme in Paris and Via Montenapoleone in Milan,
+                our premieres mains drape every gown directly on the Stockman form
+                and pad every jacket chest by hand.
+              </p>
+              <p>
+                Zero synthetic interlinings. Only Lyon silk taffeta, Biella Super
+                180s worsted wool, and 4-ply Scottish cashmere — commissioned for
+                generations.
+              </p>
+            </div>
+
+            {/* 3-Column Stat Bar */}
+            <div className="grid grid-cols-3 gap-6 pt-6 border-t border-sand/60">
+              <div>
+                <p className="stat-number text-3xl sm:text-5xl text-camel">06</p>
+                <p className="micro-label text-fawn mt-2">Disciplines</p>
+              </div>
+              <div>
+                <p className="stat-number text-3xl sm:text-5xl text-camel">
+                  120+
+                </p>
+                <p className="micro-label text-fawn mt-2">Artisans</p>
+              </div>
+              <div>
+                <p className="stat-number text-3xl sm:text-5xl text-camel">140h</p>
+                <p className="micro-label text-fawn mt-2">Per Gown</p>
+              </div>
             </div>
           </div>
 
-          <div className="py-6 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 text-[10.5px] uppercase tracking-[0.14em] text-muted">
-            <span>&copy; 2026 Maison Coupe Paris · Est. 1924</span>
-            <span>Strictly Haute Couture &amp; Sartorial Tailoring</span>
+          <div className="lg:col-span-5">
+            <div className="glass-panel p-4 sm:p-5 space-y-4">
+              <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-cream">
+                <img
+                  src="/images/atelier-craft.jpg"
+                  alt="Maison Coupe Paris & Milan Atelier Craftsmanship"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="flex items-center justify-between px-2 pb-1">
+                <div>
+                  <p className="micro-label text-mocha">Signature Atelier</p>
+                  <p className="font-display text-xl text-cocoon">
+                    Place Vendôme, Paris
+                  </p>
+                </div>
+                <Link
+                  href="/maison"
+                  className="glass-capsule px-4 py-2 font-label text-[10px] font-semibold uppercase tracking-[0.22em] text-cocoon hover:text-camel"
+                >
+                  Heritage &rarr;
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Full-width wordmark translated down slightly so bottom page edge crops it */}
-        <div
-          aria-hidden="true"
-          className="w-full overflow-hidden select-none pointer-events-none pt-6"
-        >
-          <p className="font-display font-extrabold uppercase tracking-[-0.03em] text-[7.2vw] leading-[0.82] text-bone/90 text-center whitespace-nowrap translate-y-[20%]">
-            MAISON COUPE<span className="text-amber">.</span>
-          </p>
+      {/* 6. FINAL CTA & SALON CONTACT CARDS */}
+      <section
+        id="contact"
+        className="py-24 sm:py-32 px-6 sm:px-10 lg:px-16 max-w-[1440px] mx-auto text-center"
+      >
+        <p className="editorial-label text-fawn mb-6">Maison Coupe Salons</p>
+
+        <h2 className="display-headline text-[clamp(3rem,8vw,8.5rem)] text-cocoon mb-14">
+          Step Into
+          <br />
+          <span className="text-camel">The World.</span>
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-4xl mx-auto text-left">
+          {SALONS.map((salon) => (
+            <Link
+              key={salon.id}
+              href={`/atelier?salon=${salon.id}`}
+              className="glass-panel p-7 space-y-3 hover:shadow-2xl transition-all duration-300 group"
+            >
+              <div className="flex items-center justify-between text-camel">
+                <MapPin className="w-4 h-4 stroke-[1.5]" />
+                <Sparkles className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 transition-opacity" />
+              </div>
+              <p className="micro-label text-mocha">{salon.city}</p>
+              <p className="font-display text-xl text-cocoon group-hover:text-camel transition-colors">
+                {salon.specialty}
+              </p>
+              <p className="text-xs text-dune">{salon.address}</p>
+              <p className="text-xs text-fawn flex items-center gap-1.5 pt-1">
+                <Phone className="w-3 h-3" />
+                {salon.phone}
+              </p>
+            </Link>
+          ))}
         </div>
-      </footer>
+      </section>
+
+      <Footer />
     </div>
   );
 }

@@ -31,7 +31,7 @@ export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientPro
   };
 
   return (
-    <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+    <div className="pt-24 min-h-screen flex flex-col text-bone">
       <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-12 lg:py-16 flex-1">
         <nav className="text-[10.5px] uppercase tracking-[0.14em] text-muted mb-8 flex items-center gap-2">
           <Link href="/" className="hover:text-amber transition-colors">
@@ -50,11 +50,11 @@ export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientPro
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
           <div className="lg:col-span-7">
-            <div className="aspect-[3/4] bg-ground-secondary border border-hairline overflow-hidden relative">
+            <div className="aspect-[3/4] rounded-3xl bg-cream border border-white/75 shadow-[0_24px_60px_rgba(61,36,16,0.1)] overflow-hidden relative">
               <img
                 src={piece.image}
                 alt={`${piece.name} — ${piece.subtitle}`}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
               {piece.badge && (
                 <span className="absolute top-5 left-5 bg-ground/90 text-amber border border-hairline text-[10px] uppercase tracking-[0.14em] px-3.5 py-1.5">
@@ -253,11 +253,11 @@ export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientPro
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {relatedPieces.map((rel) => (
                 <Link key={rel.id} href={`/pieces/${rel.slug}`} className="group block">
-                  <div className="aspect-[3/4] bg-ground-secondary border border-hairline overflow-hidden mb-3">
+                  <div className="aspect-[3/4] rounded-2xl bg-cream border border-white/75 overflow-hidden mb-3">
                     <img
                       src={rel.image}
                       alt={rel.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
                   <p className="text-[10.5px] uppercase tracking-[0.14em] text-teal">

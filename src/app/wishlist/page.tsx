@@ -12,7 +12,7 @@ export default function WishlistPage() {
   const savedPieces = GARMENT_PIECES.filter((p) => wishlist.includes(p.id));
 
   return (
-    <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+    <div className="pt-24 min-h-screen flex flex-col text-bone">
       <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-20 flex-1">
         <div className="pb-10 hairline-b space-y-2">
           <p className="text-[10.5px] uppercase tracking-[0.14em] text-amber">

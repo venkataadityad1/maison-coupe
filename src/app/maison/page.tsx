@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 
 export default function MaisonPage() {
   return (
-    <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+    <div className="pt-24 min-h-screen flex flex-col text-bone">
       <section className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-16 lg:py-24">
         <div className="max-w-3xl space-y-5">
           <p className="text-[10.5px] uppercase tracking-[0.14em] text-amber">
@@ -21,7 +21,7 @@ export default function MaisonPage() {
           </p>
         </div>
 
-        <div className="mt-14 aspect-[16/9] max-h-[620px] w-full overflow-hidden bg-ground-secondary border border-hairline">
+        <div className="mt-14 aspect-[16/9] max-h-[620px] w-full overflow-hidden rounded-3xl bg-cream border border-white/75 shadow-[0_24px_60px_rgba(61,36,16,0.1)]">
           <img
             src="/images/atelier-craft.jpg"
             alt="Maison Coupe Paris Atelier Worktable"

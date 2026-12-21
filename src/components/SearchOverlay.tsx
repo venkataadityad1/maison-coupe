@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Search, X } from "lucide-react";
+import { X, Search } from "lucide-react";
 import { useMaison } from "@/context/MaisonContext";
 import { GARMENT_PIECES } from "@/data/catalog";
 
@@ -11,12 +11,12 @@ export function SearchOverlay() {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
+    const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setIsSearchOpen(false);
     };
-    if (isSearchOpen) window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isSearchOpen, setIsSearchOpen]);
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [setIsSearchOpen]);
 
   if (!isSearchOpen) return null;
 
@@ -26,43 +26,51 @@ export function SearchOverlay() {
         (p) =>
           p.name.toLowerCase().includes(q) ||
           p.subtitle.toLowerCase().includes(q) ||
+          p.categoryLabel.toLowerCase().includes(q) ||
           p.fabric.toLowerCase().includes(q) ||
-          p.categoryLabel.toLowerCase().includes(q)
+          p.audience.toLowerCase().includes(q)
       )
     : GARMENT_PIECES.slice(0, 4);
 
   return (
-    <div className="fixed inset-0 z-50 bg-ground/95 backdrop-blur-md flex flex-col">
-      <div className="max-w-[1200px] w-full mx-auto px-6 sm:px-10 py-8">
-        <div className="flex items-center justify-between pb-6 hairline-b">
+    <div
+      className="fixed inset-0 z-50 bg-ivory/95 backdrop-blur-2xl overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search Maison Coupe Archive"
+    >
+      <div className="max-w-[1200px] mx-auto px-6 sm:px-8 py-12">
+        <div className="flex items-center justify-between pb-6 border-b border-camel/25">
           <div className="flex items-center gap-4 flex-1">
-            <Search className="w-5 h-5 text-amber stroke-[1.5]" />
+            <Search className="w-5 h-5 text-camel stroke-[1.5]" />
             <input
-              autoFocus
               type="text"
+              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search couture gowns, cashmere, tuxedo, silk..."
-              className="w-full bg-transparent font-display text-xl sm:text-2xl tracking-[-0.02em] text-bone placeholder:text-muted focus:outline-none"
+              placeholder="Search gowns, cashmere, smoking, or ateliers..."
+              className="w-full bg-transparent text-lg sm:text-2xl font-display font-light text-cocoon placeholder:text-fawn/60 focus:outline-none"
             />
           </div>
           <button
             type="button"
             aria-label="Close search"
             onClick={() => setIsSearchOpen(false)}
-            className="p-2 text-ink-secondary hover:text-amber cursor-pointer"
+            className="glass-capsule p-2.5 text-cocoon hover:text-camel transition-colors cursor-pointer"
           >
-            <X className="w-6 h-6 stroke-[1.5]" />
+            <X className="w-5 h-5 stroke-[1.5]" />
           </button>
         </div>
 
         <div className="mt-8">
-          <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted mb-6">
-            {q ? `${results.length} Creations Found` : "Curated Suggestions"}
+          <p className="editorial-label text-fawn mb-6">
+            {q
+              ? `${results.length} ${results.length === 1 ? "Creation" : "Creations"} Found`
+              : "Curated Suggestions"}
           </p>
 
           {results.length === 0 ? (
-            <p className="font-display text-xl text-ink-secondary py-12">
+            <p className="font-display text-2xl font-light text-dune py-12">
               No creations match &ldquo;{query}&rdquo;.
             </p>
           ) : (
@@ -74,20 +82,18 @@ export function SearchOverlay() {
                   onClick={() => setIsSearchOpen(false)}
                   className="group block"
                 >
-                  <div className="aspect-[3/4] bg-ground-secondary overflow-hidden mb-3 border border-hairline">
+                  <div className="aspect-[3/4] rounded-2xl bg-cream overflow-hidden mb-3 border border-white/75 shadow-sm">
                     <img
                       src={piece.image}
                       alt={piece.name}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <p className="text-[10.5px] uppercase tracking-[0.14em] text-amber">
-                    {piece.categoryLabel}
-                  </p>
-                  <h3 className="font-display text-sm tracking-[-0.01em] text-bone group-hover:text-amber transition-colors mt-1">
+                  <p className="micro-label text-camel">{piece.categoryLabel}</p>
+                  <h3 className="font-display text-base font-medium text-cocoon group-hover:text-camel transition-colors mt-1">
                     {piece.name}
                   </h3>
-                  <p className="text-xs text-ink-secondary mt-1">
+                  <p className="text-xs text-dune mt-0.5">
                     {formatPrice(piece.priceEur)}
                   </p>
                 </Link>

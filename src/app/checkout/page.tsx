@@ -40,7 +40,7 @@ export default function CheckoutPage() {
 
   if (orderRef) {
     return (
-      <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+      <div className="pt-24 min-h-screen flex flex-col text-bone">
         <div className="max-w-2xl mx-auto px-5 py-20 text-center space-y-6 flex-1">
           <CheckCircle2 className="w-12 h-12 text-amber mx-auto stroke-[1.5]" />
           <p className="text-[10.5px] uppercase tracking-[0.14em] text-amber">
@@ -79,7 +79,7 @@ export default function CheckoutPage() {
 
   if (cart.length === 0) {
     return (
-      <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+      <div className="pt-24 min-h-screen flex flex-col text-bone">
         <div className="max-w-xl mx-auto px-5 py-24 text-center space-y-5 flex-1">
           <h1 className="font-display text-3xl text-bone">
             Your Shopping Bag is Empty
@@ -101,7 +101,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+    <div className="pt-24 min-h-screen flex flex-col text-bone">
       <div className="max-w-[1320px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-20 flex-1">
         <div className="pb-8 hairline-b flex items-center justify-between">
           <div>

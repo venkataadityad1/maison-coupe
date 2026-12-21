@@ -96,7 +96,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="pt-[58px] min-h-screen flex flex-col bg-ground text-bone">
+    <div className="pt-24 min-h-screen flex flex-col text-bone">
       <div className="max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 py-14 lg:py-20 flex-1">
         {/* Header */}
         <div className="pb-10 hairline-b flex flex-col md:flex-row md:items-end justify-between gap-6">
