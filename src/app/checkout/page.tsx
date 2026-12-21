@@ -38,7 +38,7 @@ export default function CheckoutPage() {
             Thank You, {fullName || "Valued Client"}
           </h1>
           <p className="text-sm text-ink-secondary leading-relaxed">
-            Your Maison Delacroix order has been registered with our Place
+            Your Maison Coupe order has been registered with our Place
             Vendôme concierge. An archival dossier has been dispatched to{" "}
             <span className="text-bone">{email}</span>.
           </p>
@@ -197,7 +197,7 @@ export default function CheckoutPage() {
               <ShieldCheck className="w-4 h-4 text-amber shrink-0" />
               <span>
                 Bespoke and Couture pieces include complimentary alterations at
-                any Maison Delacroix salon.
+                any Maison Coupe salon.
               </span>
             </div>
 

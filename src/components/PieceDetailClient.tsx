@@ -149,7 +149,7 @@ export function PieceDetailClient({ piece, relatedPieces }: PieceDetailClientPro
                     onChange={(e) => setGiftWrap(e.target.checked)}
                     className="accent-amber w-4 h-4"
                   />
-                  <span>Include Maison Delacroix archival cedar &amp; linen box</span>
+                  <span>Include Maison Coupe archival cedar &amp; linen box</span>
                 </label>
               </div>
 

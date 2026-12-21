@@ -337,7 +337,7 @@ export default function HomePage() {
           </div>
 
           <div className="py-6 hairline-t flex flex-col sm:flex-row items-center justify-between gap-4 text-[10.5px] uppercase tracking-[0.14em] text-muted">
-            <span>&copy; 2026 Maison Delacroix Paris · Est. 1924</span>
+            <span>&copy; 2026 Maison Coupe Paris · Est. 1924</span>
             <span>Strictly Haute Couture &amp; Sartorial Tailoring</span>
           </div>
         </div>
@@ -347,8 +347,8 @@ export default function HomePage() {
           aria-hidden="true"
           className="w-full overflow-hidden select-none pointer-events-none pt-6"
         >
-          <p className="font-display font-extrabold uppercase tracking-[-0.03em] text-[5.4vw] leading-[0.82] text-bone/90 text-center whitespace-nowrap translate-y-[20%]">
-            MAISON DELACROIX<span className="text-amber">.</span>
+          <p className="font-display font-extrabold uppercase tracking-[-0.03em] text-[7.2vw] leading-[0.82] text-bone/90 text-center whitespace-nowrap translate-y-[20%]">
+            MAISON COUPE<span className="text-amber">.</span>
           </p>
         </div>
       </footer>

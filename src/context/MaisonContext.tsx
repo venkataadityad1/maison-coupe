@@ -22,8 +22,8 @@ interface MaisonContextValue {
 
 const MaisonContext = createContext<MaisonContextValue | null>(null);
 
-const CART_STORAGE_KEY = "maison_delacroix_bag_v1";
-const WISHLIST_STORAGE_KEY = "maison_delacroix_wishlist_v1";
+const CART_STORAGE_KEY = "maison_coupe_bag_v1";
+const WISHLIST_STORAGE_KEY = "maison_coupe_wishlist_v1";
 
 export function MaisonProvider({ children }: { children: React.ReactNode }) {
   const [cart, setCart] = useState<CartItem[]>([]);

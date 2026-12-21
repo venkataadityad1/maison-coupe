@@ -69,14 +69,14 @@ export function PortalHero() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Maison Delacroix Portal Hero"
+      aria-label="Maison Coupe Portal Hero"
       className="relative h-[250vh] bg-ground"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden isolate bg-ground">
         {/* 1. Full-bleed male bespoke tailoring image starting slightly overscaled */}
         <img
           src="/images/hero-male-atelier.jpg"
-          alt="Maison Delacroix Automne-Hiver 2026 Male Bespoke Tailoring Campaign in Paris"
+          alt="Maison Coupe Automne-Hiver 2026 Male Bespoke Tailoring Campaign in Paris"
           style={{
             transform: `scale(${imageScale.toFixed(4)})`,
           }}
@@ -161,7 +161,7 @@ export function PortalHero() {
               }}
               className="inline-block will-change-transform"
             >
-              DELACROIX<span className="text-amber">.</span>
+              COUPE<span className="text-amber">.</span>
             </span>
           </h1>
         </div>

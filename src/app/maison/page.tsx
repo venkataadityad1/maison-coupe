@@ -14,7 +14,7 @@ export default function MaisonPage() {
             A Century of Architectural Drapery &amp; Sartorial Discipline
           </h1>
           <p className="text-base text-ink-secondary leading-relaxed">
-            Established at 18 Place Vendôme by Henri Delacroix, the Maison has
+            Established at 18 Place Vendôme by Henri Coupe, the Maison has
             remained steadfast in a singular conviction: true luxury resides in
             proportion, noble fiber, and the invisible handwork beneath the
             surface.
@@ -24,7 +24,7 @@ export default function MaisonPage() {
         <div className="mt-14 aspect-[16/9] max-h-[620px] w-full overflow-hidden bg-ground-secondary border border-hairline">
           <img
             src="/images/atelier-craft.jpg"
-            alt="Maison Delacroix Paris Atelier Worktable"
+            alt="Maison Coupe Paris Atelier Worktable"
             className="w-full h-full object-cover"
           />
         </div>

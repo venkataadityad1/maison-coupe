@@ -40,7 +40,7 @@ export function Navbar() {
               href="/"
               className="font-display text-[15px] font-bold tracking-[-0.02em] uppercase text-bone whitespace-nowrap"
             >
-              Maison Delacroix<span className="text-amber">.</span>
+              Maison Coupe<span className="text-amber">.</span>
             </Link>
           </div>
 
@@ -115,7 +115,7 @@ export function Navbar() {
             <div>
               <div className="flex items-center justify-between pb-6 hairline-b">
                 <span className="font-display text-[15px] font-bold tracking-[-0.02em] uppercase text-bone">
-                  Maison Delacroix<span className="text-amber">.</span>
+                  Maison Coupe<span className="text-amber">.</span>
                 </span>
                 <button
                   type="button"

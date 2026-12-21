@@ -177,7 +177,7 @@ export default function CollectionsPage() {
     <Suspense
       fallback={
         <div className="pt-[58px] min-h-screen bg-ground text-ink-secondary flex items-center justify-center font-display text-xl">
-          Loading Maison Delacroix Wardrobe...
+          Loading Maison Coupe Wardrobe...
         </div>
       }
     >

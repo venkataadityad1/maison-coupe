@@ -19,7 +19,7 @@ const sora = Sora({
 });
 
 export const metadata: Metadata = {
-  title: "Maison Delacroix. | Haute Couture & Sartorial Tailoring — Paris & Milano",
+  title: "Maison Coupe. | Haute Couture & Sartorial Tailoring — Paris & Milano",
   description:
     "Founded in 1924 at Place Vendôme. Architectural Haute Couture gowns, full-canvas bespoke tailoring, fine Scottish cashmere, and eveningwear crafted in Paris and Milan.",
 };
