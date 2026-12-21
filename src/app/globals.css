@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ground: #FAF8F5;
+  --ground-secondary: #F2EEE7;
+  --bone: #111214;
+  --ink-secondary: #5C5852;
+  --ink-muted: #8A847C;
+  --amber: #C87424;
+  --teal: #235C63;
+  --hairline: rgba(17, 18, 20, 0.13);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ground: var(--ground);
+  --color-ground-secondary: var(--ground-secondary);
+  --color-bone: var(--bone);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-muted: var(--ink-muted);
+  --color-amber: var(--amber);
+  --color-teal: var(--teal);
+  --color-hairline: var(--hairline);
+
+  --font-display: var(--font-syne), sans-serif;
+  --font-sans: var(--font-sora), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--ground);
+  color: var(--bone);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ground);
+  color: var(--bone);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--bone);
+  color: var(--ground);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+
+.hairline-all {
+  border: 1px solid var(--hairline);
+}
+
+/* One-shot entry reveals scoped to .js-reveal-ready (only added when reduced-motion is not set) */
+.js-reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.js-reveal-ready [data-reveal="visible"] {
+  opacity: 1;
+  transform: translateY(0);
 }
