@@ -83,6 +83,9 @@ export const metadata: Metadata = {
       "Architectural Haute Couture gowns and full-canvas bespoke tailoring crafted in Paris and Milan.",
     images: ["/images/couture-gown.jpg"],
   },
+  verification: {
+    google: "jdNtdT1BSqi3fhnRstnnMYJlysNWxQ5rGRZGCD87wyQ",
+  },
 };
 
 export default function RootLayout({
