@@ -15,25 +15,25 @@ const CRAFT_TILES = [
     slug: "haute-couture",
     subtitle: "Architectural Drape",
     title: "LYON SILK TAFFETA",
-    gradient: "from-[#f8f4ee] via-[#e8ddd0] to-[#c8b89a]",
+    image: "/images/couture-gown.jpg",
   },
   {
     slug: "tailoring",
     subtitle: "Full-Canvas Structure",
     title: "SUPER 180S WOOL",
-    gradient: "from-[#f2ebe1] via-[#d9cab4] to-[#b09878]",
+    image: "/images/mens-suit.jpg",
   },
   {
     slug: "knitwear",
     subtitle: "4-Ply Scottish Spin",
     title: "PURE CASHMERE",
-    gradient: "from-[#e8ddd0] via-[#c8b89a] to-[#9e8060]",
+    image: "/images/cashmere-knit.jpg",
   },
   {
     slug: "eveningwear",
     subtitle: "Hand-Finished Lapels",
     title: "DUCHESSE SATIN",
-    gradient: "from-[#d9cab4] via-[#b09878] to-[#8b6a42]",
+    image: "/images/bespoke-tuxedo.jpg",
   },
 ];
 
@@ -268,9 +268,16 @@ export default function HomePage() {
               <Link
                 key={tile.slug}
                 href={`/collections?category=${tile.slug}`}
-                className={`group relative aspect-[4/5] rounded-2xl overflow-hidden bg-gradient-to-br ${tile.gradient} border border-white/75 shadow-[0_20px_50px_rgba(61,36,16,0.08)] p-4 flex flex-col justify-end transition-transform duration-500 hover:scale-[1.02]`}
+                className="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-cream border border-white/75 shadow-[0_20px_50px_rgba(61,36,16,0.08)] p-4 flex flex-col justify-end transition-transform duration-500 hover:scale-[1.02]"
               >
-                <div className="glass-panel p-5 space-y-1.5 rounded-2xl">
+                <img
+                  src={tile.image}
+                  alt={tile.title}
+                  loading="eager"
+                  className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-cocoon/45 via-transparent to-transparent" />
+                <div className="relative z-10 glass-strong p-5 space-y-1.5 rounded-2xl">
                   <p className="micro-label text-mocha">{tile.subtitle}</p>
                   <h3 className="font-display text-xl font-medium text-cocoon group-hover:text-camel transition-colors">
                     {tile.title}
