@@ -1,6 +1,14 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
+
+export const metadata: Metadata = {
+  title: "La Maison — Fondée en 1924",
+  description:
+    "Discover the heritage of Maison Coupe: architectural drapery in Paris, floating horsehair canvas tailoring in Milan, and traceable European mills.",
+  alternates: { canonical: "/maison" },
+};
 
 export default function MaisonPage() {
   return (

@@ -27,9 +27,62 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Maison Coupe. | Haute Couture & Sartorial Tailoring — Paris & Milano",
+  metadataBase: new URL("https://maison-coupe.vercel.app"),
+  title: {
+    default:
+      "Maison Coupe. | Haute Couture & Sartorial Tailoring — Paris & Milano",
+    template: "%s | Maison Coupe.",
+  },
   description:
     "Founded in 1924 at Place Vendôme. Architectural Haute Couture gowns, full-canvas bespoke tailoring, fine Scottish cashmere, and eveningwear crafted in Paris and Milan.",
+  keywords: [
+    "Maison Coupe",
+    "Haute Couture",
+    "Bespoke Tailoring",
+    "Place Vendôme",
+    "Milan Sartoria",
+    "Luxury Fashion",
+    "Cashmere",
+    "Eveningwear",
+  ],
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://maison-coupe.vercel.app",
+    siteName: "Maison Coupe.",
+    title: "Maison Coupe. | Haute Couture & Sartorial Tailoring — Paris & Milano",
+    description:
+      "Architectural Haute Couture gowns, full-canvas bespoke tailoring, and fine Scottish cashmere crafted in Paris and Milan.",
+    images: [
+      {
+        url: "/images/couture-gown.jpg",
+        width: 1200,
+        height: 1600,
+        alt: "Maison Coupe Haute Couture — Place Vendôme",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Maison Coupe. | Haute Couture & Sartorial Tailoring",
+    description:
+      "Architectural Haute Couture gowns and full-canvas bespoke tailoring crafted in Paris and Milan.",
+    images: ["/images/couture-gown.jpg"],
+  },
 };
 
 export default function RootLayout({
